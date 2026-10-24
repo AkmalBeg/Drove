@@ -1,9 +1,13 @@
 import React, { useEffect, useEffectEvent, useState } from 'react'
 import Breadcrums from '../components/Layout/Breadcrums'
 import Filegrid from '../components/files/Filegrid'
-import filepreview from '../components/files/filepreview'
+import filepreview from '../components/files/filepreview.jsx'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import Rename from '../components/files/Rename.jsx'
+import move from '../components/files/move'
+import {ConfirmDialog} from '../components/ui/ConfirmDialog.jsx'
+import { de } from 'date-fns/locale'
 
 const Drove = () => {
   const navigate=useNavigate
@@ -23,6 +27,13 @@ const Drove = () => {
     fetchDrovecontent(id)
   
   },[folderId,fetchDrovecontent,setCurrentFolder])
+
+const handeldelete=async()=>{
+  if(!deleteitem) return;
+  await removedriveitem(deleteitem)
+  setdeleteitem(null)
+}
+
   return (
     <div className='space-y-4'>
 <Breadcrums/>
@@ -38,7 +49,17 @@ onrenamefile={setrenameitem}/>
 
 {preview && < filepreview file={preview} onClose={()=>setpreview(null)}/>}
  {shareitem&&<share item={shareitem} isopen ={!shareitem} onClose={()=>setshareitem(null)}/>}
- 
+ {renameitem&&<Rename item={renameitem} isopen={!renameitem} onclose={()=>setrenameitem(null)}/>}
+    {moveitem&&< move item={moveitem} isopen={!moveitem} onclose={()=>setmoveitem(null)}/>}
+   {deleteitem&&<ConfirmDialog
+   isOpen={!deleteitem}
+   onClose={()=>setdeleteitem(null)}
+   onConfirm={handeldelete}
+   title={`Move "${deleteitem.name}" to Trash`}
+   message='you can restore the item from trash'
+   confirmText='move to Trash'/>}
+   
+   
     </div>
   )
 }
