@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Input } from '../components/ui/Input.jsx'
 import { UserIcon, MailIcon,LockIcon } from 'lucide-react';
