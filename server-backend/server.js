@@ -16,27 +16,26 @@ import helmet from "helmet";
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const app = express();
-app.use(apiLimiter);
-app.use(helmet());
-
-await connectDB();
 
 // CORS
 const allowedOrigins = (process.env.ORIGINS || "http://localhost:5173")
   .split(",")
   .map((origin) => origin.trim());
 
-app.use(
-  cors({
-    origin: allowedOrigins,
-    credentials: true,
-  })
-);
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+}));
 
-// Middleware (file uploads go through multer, so JSON bodies can stay small)
+app.use(helmet());
 app.use(cookieParser());
 app.use(express.json({ limit: "1mb" }));
-app.use("/api",apiLimiter);
+
+// Rate limiting
+app.use("/api", apiLimiter);
+
+// Database connection
+await connectDB();
 
 // Root route
 app.get("/", (req, res) => {
