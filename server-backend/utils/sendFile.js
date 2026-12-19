@@ -1,26 +1,42 @@
-import fs from "node:fs";
-import { filePathFor } from "../config/storage.js";
+
+import { get } from "@vercel/blob";
+import { Readable } from "node:stream";
 import AppError from "./AppError.js";
 
-// inline: true shows the file in the browser (preview), otherwise it downloads
+// Read files from private Vercel Blob storage
 export const sendFile = async (res, file, { inline = false } = {}) => {
-  const fullPath = filePathFor(file.owner, file.storedName);
+  let result;
 
   try {
-    await fs.promises.access(fullPath);
+    result = await get(file.storedName, {
+      access: "private",
+    });
   } catch {
+    throw new AppError("Unable to access file storage", 500);
+  }
+
+  if (!result) {
     throw new AppError("File is missing from storage", 404);
   }
 
-  if (!inline) return res.download(fullPath, file.name);
+  res.setHeader(
+    "Content-Type",
+    file.mimeType || "application/octet-stream"
+  );
 
-  // Uploaded files are untrusted: stop the browser from running them as a page
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Content-Security-Policy", "sandbox");
+  res.setHeader("Cache-Control", "private, no-store");
+
+  if (inline) {
+    res.setHeader("Content-Security-Policy", "sandbox");
+  }
+
+  const disposition = inline ? "inline" : "attachment";
+
   res.setHeader(
     "Content-Disposition",
-    `inline; filename*=UTF-8''${encodeURIComponent(file.name)}`
+    `${disposition}; filename*=UTF-8''${encodeURIComponent(file.name)}`
   );
-  res.type(file.mimeType || "application/octet-stream");
-  res.sendFile(fullPath);
+
+  Readable.fromWeb(result.stream).pipe(res);
 };

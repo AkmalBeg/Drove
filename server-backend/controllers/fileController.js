@@ -1,4 +1,5 @@
-import fs from "node:fs";
+import crypto from "node:crypto";
+import { put, del } from "@vercel/blob";
 import File from "../models/File.js";
 import User from "../models/User.js";
 import AppError from "../utils/AppError.js";
@@ -9,45 +10,82 @@ import { hasUserAccess } from "../utils/access.js";
 
 export const uploadFiles = async (req, res) => {
   const uploaded = req.files || [];
-  if (!uploaded.length) throw new AppError("No files uploaded", 400);
-
-  const discard = () =>
-    Promise.all(uploaded.map((f) => fs.promises.unlink(f.path).catch(() => {})));
+  if (!uploaded.length) {
+    throw new AppError("No files uploaded", 400);
+  }
 
   const total = uploaded.reduce((sum, f) => sum + f.size, 0);
   let reserved = false;
+  const uploadedBlobs = [];
 
   try {
     const folder = normalizeId(req.body.folder);
     if (folder) await findOwnedFolder(folder, req.user._id);
 
-    // Reserve the space in one atomic update so parallel uploads can't exceed the limit
     const user = await User.findOneAndUpdate(
-      { _id: req.user._id, storageUsed: { $lte: STORAGE_LIMIT - total } },
+      {
+        _id: req.user._id,
+        storageUsed: { $lte: STORAGE_LIMIT - total },
+      },
       { $inc: { storageUsed: total } },
       { returnDocument: "after" }
     );
-    if (!user) throw new AppError("Storage limit exceeded", 413);
+
+    if (!user) {
+      throw new AppError("Storage limit exceeded", 413);
+    }
+
     reserved = true;
 
-    const files = await File.insertMany(
-      uploaded.map((f) => ({
+    const filesData = [];
+
+    for (const f of uploaded) {
+      const safeName = f.originalname.replace(/[^\w.-]/g, "_");
+      const pathname = `${req.user._id}/${crypto.randomUUID()}-${safeName}`;
+
+      const blob = await put(pathname, f.buffer, {
+        access: "private",
+        contentType: f.mimetype,
+      });
+
+      uploadedBlobs.push(blob.pathname);
+
+      filesData.push({
         name: f.originalname,
-        storedName: f.filename,
+        storedName: blob.pathname,
         mimeType: f.mimetype,
         size: f.size,
         owner: req.user._id,
         folder,
-      }))
-    );
+      });
+    }
 
-    res.status(201).json({ files, storageUsed: user.storageUsed });
+    const files = await File.insertMany(filesData);
+
+    res.status(201).json({
+      files,
+      storageUsed: user.storageUsed,
+    });
   } catch (error) {
-    if (reserved) await User.updateOne({ _id: req.user._id }, { $inc: { storageUsed: -total } });
-    await discard();
+    if (uploadedBlobs.length) {
+      await Promise.all(
+        uploadedBlobs.map((pathname) =>
+          del(pathname, { access: "private" }).catch(() => {})
+        )
+      );
+    }
+
+    if (reserved) {
+      await User.updateOne(
+        { _id: req.user._id },
+        { $inc: { storageUsed: -total } }
+      );
+    }
+
     throw error;
   }
 };
+
 
 export const getFiles = async (req, res) => {
   const folder = normalizeId(req.query.folder);
