@@ -14,8 +14,8 @@ const Sidebar = ({ mobileMenuOpen, setMobileMenuOpen, oncreatefolderClick }) => 
   const location = useLocation()
   const fileinputRef = useRef(null)
 
-  const storage_used = Number(user?.storage_used ?? 0)
-  const storage_limit = Number(user?.storage_limit ?? 1073741824)
+const storage_used = Number(user?.storageUsed ?? 0)
+const storage_limit = Number(user?.storageLimit ?? 1073741824)
   const used_percentage =
     storage_limit > 0
       ? Math.min(100, Math.round((storage_used / storage_limit) * 100))

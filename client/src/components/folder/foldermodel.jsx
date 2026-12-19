@@ -4,14 +4,14 @@ import { Modal } from '../ui/Modal'
 import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
 
-const Foldermodel = ({ isopen, onclose }) => {
+const Foldermodel = ({ isOpen, onClose }) => {
   const [name, setname] = useState('')
   const [loading, setloading] = useState(false)
   const { createFolder } = useDrive()
 
   const handleClose = () => {
     setname('')
-    onclose()
+    onClose()
   }
 
   const handlesubmit = async (e) => {
@@ -26,7 +26,7 @@ const Foldermodel = ({ isopen, onclose }) => {
   }
 
   return (
-    <Modal isOpen={isopen} onClose={handleClose} title="New Folder">
+    <Modal isOpen={isOpen} onClose={handleClose} title="New Folder">
       <form className="space-y-4" onSubmit={handlesubmit}>
         <Input
           label="Folder name"

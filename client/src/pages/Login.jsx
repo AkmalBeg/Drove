@@ -4,6 +4,7 @@ import { Input } from '../components/ui/Input.jsx'
 import { UserIcon, MailIcon,LockIcon } from 'lucide-react';
 import { Button } from '../components/ui/Button.jsx'
 import { Link } from 'react-router-dom';
+import { useApp } from '../context/AppContext.jsx'
 
 const Login = ({ mode = "login" }) => {
     const isRegister = mode === "register";
@@ -94,7 +95,7 @@ via-zinc-100 to-red-50 border-b md:border-b-0 md:border-r border-zinc-200 flex
                             />
 
                             <Button type="submit" variant="primary" className="w-full py-3"
-                                isloading={isloading}>
+                                isLoading={isloading}>
                                 <span className="font-medium text-base">
                                     {isRegister ? "Register Account" : "Sign In"}
                                 </span>

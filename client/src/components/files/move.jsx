@@ -70,7 +70,7 @@ const Movemodal = ({ item, isopen, onclose }) => {
 
           {avilablefolder.map((folder) => (
             <button
-              key={folder.id}
+              key={folder._id}
               type="button"
               onClick={() => setselectingfolderid(folder.id)}
               className={optionClass(selectingfolderid === folder.id)}

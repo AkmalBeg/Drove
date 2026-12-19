@@ -1,15 +1,22 @@
+
 import { formatBytes, getFileIcon } from '../../assets/assets'
 import { ItemDropdown } from '../ui/ItemDropdown'
 import { format, isValid } from 'date-fns'
 
 const formatDate = (value) => {
   if (!value) return 'Unknown date'
+
   const date = new Date(value)
+
   return isValid(date) ? format(date, 'MMM d, yyyy') : 'Unknown date'
 }
 
 const Filecard = ({ file, onPreview, onShare, onRename, onMove, onDelete }) => {
   if (!file) return null
+
+  const fileSize = Number(file.size ?? file.fileSize ?? 0)
+  const fileDate = file.createdAt ?? file.created_at ?? file.uploadedAt
+  const mimeType = file.mimeType ?? file.mime_type ?? file.mine_type
 
   return (
     <div
@@ -18,7 +25,7 @@ const Filecard = ({ file, onPreview, onShare, onRename, onMove, onDelete }) => {
     >
       <div className="flex items-center gap-3 min-w-0 pr-2">
         <div className="p-2.5 rounded-xl bg-slate-50 text-slate-600 shrink-0 border border-slate-100">
-          {getFileIcon(file.mime_type || file.mine_type, 'size-6')}
+          {getFileIcon(mimeType, 'size-6')}
         </div>
 
         <div className="min-w-0">
@@ -28,8 +35,9 @@ const Filecard = ({ file, onPreview, onShare, onRename, onMove, onDelete }) => {
           >
             {file.name}
           </h4>
+
           <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-            {formatBytes(file.size || 0)} · {formatDate(file.created_at)}
+            {formatBytes(fileSize)} · {formatDate(fileDate)}
           </p>
         </div>
       </div>

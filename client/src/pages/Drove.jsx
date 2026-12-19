@@ -37,7 +37,7 @@ const Drove = () => {
       <Breadcrums />
 
       <Filegrid
-        onfolderclick={(folder) => navigate(`/drive/${folder.id}`)}
+        onfolderclick={(folder) => navigate(`/drive/${folder._id}`)}
         onpreviewfile={setpreview}
         onsharefile={setshareitem}
         onmovefile={setmoveitem}

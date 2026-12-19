@@ -41,7 +41,7 @@ const Filegrid = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {folders.map((folder) => (
               <Foldercard
-                key={folder.id}
+                key={folder._id}
                 folder={folder}
                 onClick={onfolderclick}
                 onShare={(item) => onsharefile({ ...item, item_type: 'folder' })}
@@ -62,7 +62,7 @@ const Filegrid = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {files.map((file) => (
               <Filecard
-                key={file.id}
+                key={file._id}
                 file={file}
                 onPreview={onpreviewfile}
                 onShare={(item) => onsharefile({ ...item, item_type: 'file' })}

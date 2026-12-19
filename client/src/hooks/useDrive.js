@@ -3,11 +3,10 @@ import { useApp } from '../context/AppContext'
 import api from '../config/api.js'
 
 const isFolderitem = (item) =>
-  item?.item_type === 'folder' ||
-  (!item?.mime_type && !item?.mine_type && item?.path !== undefined)
+  item?.item_type === 'folder' || (!!item && !item.mimeType && !item.storedName && !item.mime_type)
 
 const getEndpoint = (item) => (isFolderitem(item) ? 'folder' : 'files')
-const getId = (item) => item?.id ?? item
+const getId = (item) => item?._id ?? item?.id ?? item
 
 export function useDrive() {
   const {
@@ -107,21 +106,45 @@ export function useDrive() {
     )
   }
 
-  const restoreitem = (item) =>
-    runaction(
-      api.post(`/api/${getEndpoint(item)}/${getId(item)}/restore`),
-      'item restored',
-      'Error restoring item',
-      () => fetchDrovecontent(activeFolder)
-    )
+  const restoreitem = async ({ id, item_type }) => {
+  try {
+    if (!id || !item_type) {
+      toast.error("Missing item ID or type");
+      return false;
+    }
 
-  const deletepermanent = (item) =>
-    runaction(
-      api.delete(`/api/${getEndpoint(item)}/${getId(item)}/permanent`),
-      'deleted permanently',
-      'Error deleting item',
-      () => fetchDrovecontent(activeFolder)
-    )
+    await api.post(`/api/trash/${item_type}/${id}/restore`);
+
+    toast.success("Item restored successfully");
+    return true;
+  } catch (error) {
+    console.error("Restore error:", error);
+    toast.error(
+      error.response?.data?.message || "Error restoring item"
+    );
+    return false;
+  }
+};
+
+  const deletepermanent = async ({ id, item_type }) => {
+  try {
+    if (!id || !item_type) {
+      toast.error("Missing item ID or type");
+      return false;
+    }
+
+    await api.delete(`/api/trash/${item_type}/${id}`);
+
+    toast.success("Item permanently deleted");
+    return true;
+  } catch (error) {
+    console.error("Permanent delete error:", error);
+    toast.error(
+      error.response?.data?.message || "Error deleting item"
+    );
+    return false;
+  }
+};
 
   return {
     uploadFiles,

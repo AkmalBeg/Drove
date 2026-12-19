@@ -5,9 +5,8 @@ import api from '../config/api.js'
 const AppContext = createContext()
 
 const ROOT_BREADCRUMB = [{ id: null, name: 'My Drive' }]
-
 const errmessage = (error, fallback) =>
-  error.response?.data?.message || error.response?.data?.error || fallback
+  error.response?.data?.error?.message || fallback
 
 export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(null)
@@ -76,9 +75,10 @@ export const AppProvider = ({ children }) => {
     }
   }
 
-  const fetchDrovecontent = useCallback(
+   const fetchDrovecontent = useCallback(
     async (folderId = currentFolderId, search = searchQuery, sort = sortBy) => {
       if (!user) return
+      if (folderId === 'undefined') folderId = null     // <-- the new line
       setIsDriveLoading(true)
       try {
         const parentparams = folderId || 'null'

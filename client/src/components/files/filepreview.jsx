@@ -17,7 +17,7 @@ const Filepreview = ({ file, onclose }) => {
     seterror(null)
 
     api
-      .get(`/api/files/${file.id}/preview`)
+      .get(`/api/files/${file._id}/preview`)
       .then((res) => {
         if (isMounted) setpreviewurl(res.data.url)
       })

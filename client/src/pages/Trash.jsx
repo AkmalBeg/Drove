@@ -99,26 +99,24 @@ const Trash = () => {
     }, []);
 
     // Restore or permanently delete item
-    const handleAction = async (actionFn, item, isfolder) => {
-        const ok = await actionFn({
-            id: item.id,
-            item_type: isfolder ? "folder" : "file"
-        });
+  const handleAction = async (actionFn, item, isfolder) => {
+    const itemId = item._id || item.id;
 
-        if (ok) {
-            setTrash((prev) => ({
-                files: isfolder
-                    ? prev.files
-                    : prev.files.filter((f) => f.id !== item.id),
+    if (!itemId) {
+        toast.error("Item ID not found");
+        return;
+    }
 
-                folders: isfolder
-                    ? prev.folders.filter((f) => f.id !== item.id)
-                    : prev.folders
-            }));
+    const ok = await actionFn({
+        id: itemId,
+        item_type: isfolder ? "folder" : "file"
+    });
 
-            await refreshUser();
-        }
-    };
+    if (ok) {
+        await fetchTrash();
+        await refreshUser();
+    }
+};
 
     // Empty entire trash
     const handleEmptyTrash = async () => {
@@ -211,7 +209,7 @@ const Trash = () => {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                     {items.map((item) => (
                                         <TrashCard
-                                            key={item.id}
+                                            key={item._id}
                                             item={item}
                                             isfolder={isfolder}
                                             onRestore={(it) =>
