@@ -3,7 +3,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { STORAGE_LIMIT, userDir } from "../config/storage.js";
 
-const storage = multer.diskStorage({
+const storage = multer.memoryStorage({
   destination: (req, file, cb) => cb(null, userDir(req.user._id)),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname);
